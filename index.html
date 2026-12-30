@@ -9,46 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Email Report / Notification Modal (prevents blocked iframe redirects) -->
-  <div id="emailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
-        <div>
-          <h3 class="text-base font-semibold text-white">Envoyer par Email</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Destinataire : <strong class="text-amber-300">associationfoursa1@gmail.com</strong></p>
-        </div>
-        <button id="closeEmailModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 transition" aria-label="Fermer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="emailModalSubject" class="block text-xs text-slate-400 mb-1">Objet</label>
-          <input id="emailModalSubject" type="text" readonly class="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
-        </div>
-        <div>
-          <label for="emailModalBody" class="block text-xs text-slate-400 mb-1">Contenu du rapport</label>
-          <textarea id="emailModalBody" rows="9" readonly class="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 leading-relaxed resize-y focus:outline-none"></textarea>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-end gap-2 mt-5">
-        <button id="copyEmailBodyBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition">
-          Copier le message
-        </button>
-        <a id="openGmailLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition">
-          Ouvrir dans Gmail
-        </a>
-        <a id="openMailtoLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold transition">
-          App Email
-        </a>
-      </div>
-    </div>
-  </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -61,206 +23,7 @@
       }
     };
   </script>
-  <style>
-    body { font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif; }
-    .ar { font-family: 'Cairo', 'Inter', sans-serif; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    .fade-in { animation: fadeIn 0.22s ease-out; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ===== Association Forsa Pro Brand Theme ===== */
-    :root {
-      --forsa-navy: #0B4F7A;
-      --forsa-navy-dark: #073654;
-      --forsa-gold: #F59E0B;
-      --forsa-orange: #E84C1E;
-      --forsa-green: #68A82B;
-    }
-
-    body {
-      background-color: #F4F7FA !important;
-      background-image:
-        radial-gradient(900px 420px at 8% -5%, rgba(11, 93, 143, 0.08), transparent 60%),
-        radial-gradient(820px 380px at 95% -8%, rgba(245, 158, 11, 0.09), transparent 55%) !important;
-      color: #0F172A !important;
-    }
-
-    .pro-brand-bar {
-      height: 4px;
-      background: linear-gradient(90deg, #0B5D8F 0%, #68A82B 35%, #F59E0B 70%, #E84C1E 100%);
-    }
-
-    /* Elevated white cards replacing flat dark slate panels */
-    body .bg-slate-900\/70,
-    body .bg-slate-900\/80,
-    body .bg-slate-900\/50,
-    body .bg-slate-900 {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -18px rgba(11, 59, 94, 0.16);
-    }
-
-    /* Subtle inset surfaces */
-    body .bg-slate-950\/40,
-    body .bg-slate-950\/60,
-    body .bg-slate-950\/70,
-    body .bg-slate-950\/80 {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-    }
-
-    /* Modal backdrop stays nicely dimmed */
-    #confirmModal, #profsModal, #passwordModal, #emailModal {
-      background-color: rgba(7, 25, 42, 0.55) !important;
-      backdrop-filter: blur(6px);
-    }
-
-    /* Crisp dark typography */
-    body .text-white { color: #0F172A !important; }
-    body .text-slate-100 { color: #0F172A !important; }
-    body .text-slate-200 { color: #1E293B !important; }
-    body .text-slate-300 { color: #334155 !important; }
-    body .text-slate-400 { color: #64748B !important; }
-    body .text-slate-500 { color: #94A3B8 !important; }
-
-    /* Branded accent texts with strong contrast on white */
-    body .text-amber-400, body .text-amber-300 { color: #B45309 !important; }
-    body .text-sky-400, body .text-sky-300 { color: #0B5D8F !important; }
-    body .text-emerald-300, body .text-emerald-200 { color: #15803D !important; }
-    body .text-rose-300, body .text-rose-200 { color: #BE123C !important; }
-    body .text-orange-300 { color: #C2410C !important; }
-
-    /* Hairline borders */
-    body .border-slate-800,
-    body .border-slate-800\/80,
-    body .border-slate-800\/70,
-    body .border-slate-800\/90,
-    body .border-slate-700,
-    body .border-slate-700\/80,
-    body .border-slate-700\/60 {
-      border-color: #E2E8F0 !important;
-    }
-
-    /* Inputs & selects */
-    input:not([type="checkbox"]), select, textarea {
-      background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      color: #0F172A !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    }
-    input:not([type="checkbox"]):focus, select:focus, textarea:focus {
-      border-color: #0B5D8F !important;
-      box-shadow: 0 0 0 3px rgba(11, 93, 143, 0.14) !important;
-      outline: none !important;
-    }
-    input[readonly], select[disabled] {
-      background-color: #F1F5F9 !important;
-      color: #334155 !important;
-      border-color: #E2E8F0 !important;
-    }
-
-    /* Primary Brand Buttons — Deep Forsa Navy & Solar Gold */
-    button.bg-white, button.bg-sky-500, a.bg-sky-500 {
-      background-color: #0B5D8F !important;
-      color: #FFFFFF !important;
-      border-color: #0B5D8F !important;
-      box-shadow: 0 4px 12px -4px rgba(11, 93, 143, 0.45) !important;
-    }
-    button.bg-white:hover, button.bg-sky-500:hover, a.bg-sky-500:hover {
-      background-color: #084971 !important;
-    }
-    button.bg-amber-500, a.bg-amber-500 {
-      background: linear-gradient(135deg, #F59E0B 0%, #E86F1E 100%) !important;
-      color: #FFFFFF !important;
-      border: none !important;
-      box-shadow: 0 4px 14px -4px rgba(232, 111, 30, 0.5) !important;
-    }
-    button.bg-amber-500:hover, a.bg-amber-500:hover {
-      filter: brightness(1.05);
-    }
-    button.bg-emerald-500 {
-      background-color: #16A34A !important;
-      color: #FFFFFF !important;
-    }
-    button.bg-rose-500 {
-      background-color: #E11D48 !important;
-      color: #FFFFFF !important;
-    }
-    button.bg-slate-800 {
-      background-color: #F1F5F9 !important;
-      color: #0F172A !important;
-      border-color: #CBD5E1 !important;
-    }
-    button.bg-slate-800:hover {
-      background-color: #E2E8F0 !important;
-    }
-
-    /* Nav switcher pill */
-    nav[aria-label="Navigation principale"] {
-      background-color: #FFFFFF !important;
-      border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
-    }
-    nav[aria-label="Navigation principale"] button:not(.bg-white) {
-      color: #475569 !important;
-    }
-    nav[aria-label="Navigation principale"] button:not(.bg-white):hover {
-      background-color: #F1F5F9 !important;
-      color: #0F172A !important;
-    }
-    #adminLockIcon {
-      color: currentColor !important;
-      opacity: 0.75;
-    }
-    #adminBadge {
-      background-color: rgba(255, 255, 255, 0.22) !important;
-      color: #FFFFFF !important;
-    }
-
-    /* Clean soft status badges */
-    .bg-amber-500\/10, .bg-amber-500\/15 { background-color: #FEF3C7 !important; border-color: #FCD34D !important; }
-    .bg-sky-500\/10, .bg-sky-500\/15 { background-color: #E0F2FE !important; border-color: #7DD3FC !important; }
-    .bg-emerald-500\/10 { background-color: #DCFCE7 !important; border-color: #86EFAC !important; }
-    .bg-orange-500\/10 { background-color: #FFEDD5 !important; border-color: #FDBA74 !important; }
-    .bg-rose-500\/10 { background-color: #FFE4E6 !important; border-color: #FDA4AF !important; }
-
-    /* Polished hover lift on session cards */
-    #recordsGrid article {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    #recordsGrid article:hover {
-      transform: translateY(-2px);
-      border-color: #CBD5E1 !important;
-      box-shadow: 0 12px 26px -14px rgba(11, 59, 94, 0.18) !important;
-    }
-
-    /* Toast dark elevated style */
-    #toast {
-      background-color: #0B3B5E !important;
-      border-color: #0B5D8F !important;
-      color: #FFFFFF !important;
-      box-shadow: 0 12px 30px -10px rgba(7, 54, 84, 0.45) !important;
-    }
-    #toast svg { color: #86EFAC !important; }
-
-    /* Scrollbar light theme */
-    ::-webkit-scrollbar-track { background: #F1F5F9; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-
-    /* Active period button styling */
-    .period-btn.bg-white {
-      background-color: #0B5D8F !important;
-      color: #FFFFFF !important;
-      border-color: #0B5D8F !important;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-200 selection:text-slate-900">
   <div class="pro-brand-bar w-full"></div>
@@ -277,8 +40,12 @@
           />
         </div>
         <div class="min-w-0">
-          <p class="text-[11px] sm:text-xs uppercase tracking-widest text-amber-400 font-semibold truncate">
-            Association Forsa
+          <p class="text-[11px] sm:text-xs uppercase tracking-widest text-amber-400 font-semibold truncate flex items-center gap-2">
+            <span>Association Forsa</span>
+            <span id="dbStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal border border-amber-500/40 bg-amber-500/10 text-amber-300">
+              <span id="dbStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span id="dbStatusText">Mode local</span>
+            </span>
           </p>
           <h1 class="text-lg sm:text-2xl font-semibold text-white ar truncate" dir="rtl">
             جمعية فرصة للتنمية الذاتية
@@ -429,10 +196,14 @@
                 class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white ar focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40 transition"
               >
                 <option value="" disabled selected>— Choisir votre région —</option>
-                <option value="بئر كواة">بئر كواة</option>
-                <option value="اقرمود">اقرمود</option>
-                <option value="حد الدرة">حد الدرة</option>
-                <option value="سيد لعروسي">سيد لعروسي</option>
+                <option value="دار الطالب والطالبة زاوية بن احميدة (بئر كوات)">دار الطالب والطالبة زاوية بن احميدة (بئر كوات)</option>
+                <option value="دار الطالب والطالبة سيدي لعروسي 1">دار الطالب والطالبة سيدي لعروسي 1</option>
+                <option value="دار الطالب والطالبة سيدي لعروسي 2">دار الطالب والطالبة سيدي لعروسي 2</option>
+                <option value="دار الطالبة أقرمود">دار الطالبة أقرمود</option>
+                <option value="دار الطالبة تكاط">دار الطالبة تكاط</option>
+                <option value="دار الطالب تكاط">دار الطالب تكاط</option>
+                <option value="دار الطالب والطالبة سيدي الجازولي">دار الطالب والطالبة سيدي الجازولي</option>
+                <option value="دار الطالبة حد الدرى">دار الطالبة حد الدرى</option>
               </select>
             </div>
 
@@ -512,13 +283,22 @@
             <span class="text-slate-300">Professeur : <strong id="activeProfName" class="text-white"></strong></span>
             <span id="activeProfRegionBadge" class="text-[11px] px-2.5 py-0.5 rounded-full border ar"></span>
           </div>
-          <button
-            id="logoutProfBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition"
-          >
-            Déconnexion
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              id="refreshProfBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            >
+              Actualiser
+            </button>
+            <button
+              id="logoutProfBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition"
+            >
+              Déconnexion
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -602,10 +382,14 @@
                     disabled
                     class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-slate-300 ar cursor-not-allowed"
                   >
-                    <option value="بئر كواة">بئر كواة</option>
-                    <option value="اقرمود">اقرمود</option>
-                    <option value="حد الدرة">حد الدرة</option>
-                    <option value="سيد لعروسي">سيد لعروسي</option>
+                    <option value="دار الطالب والطالبة زاوية بن احميدة (بئر كوات)">دار الطالب والطالبة زاوية بن احميدة (بئر كوات)</option>
+                    <option value="دار الطالب والطالبة سيدي لعروسي 1">دار الطالب والطالبة سيدي لعروسي 1</option>
+                    <option value="دار الطالب والطالبة سيدي لعروسي 2">دار الطالب والطالبة سيدي لعروسي 2</option>
+                    <option value="دار الطالبة أقرمود">دار الطالبة أقرمود</option>
+                    <option value="دار الطالبة تكاط">دار الطالبة تكاط</option>
+                    <option value="دار الطالب تكاط">دار الطالب تكاط</option>
+                    <option value="دار الطالب والطالبة سيدي الجازولي">دار الطالب والطالبة سيدي الجازولي</option>
+                    <option value="دار الطالبة حد الدرى">دار الطالبة حد الدرى</option>
                   </select>
                 </div>
 
@@ -830,6 +614,13 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button
+              id="refreshAdminBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            >
+              Actualiser
+            </button>
+            <button
               id="openProfsModalBtn"
               type="button"
               class="px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 text-xs font-medium text-sky-300 hover:bg-sky-500/20 transition"
@@ -905,7 +696,7 @@
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500"></span>Mois</span>
               </div>
             </div>
-            <div class="relative h-64 sm:h-72">
+            <div class="relative h-80 sm:h-96">
               <canvas id="regionChart"></canvas>
             </div>
           </div>
@@ -980,10 +771,14 @@
                 class="w-full appearance-none bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2 pr-9 text-sm text-white ar focus:outline-none focus:border-amber-500/70 transition"
               >
                 <option value="">Toutes les régions</option>
-                <option value="بئر كواة">بئر كواة</option>
-                <option value="اقرمود">اقرمود</option>
-                <option value="حد الدرة">حد الدرة</option>
-                <option value="سيد لعروسي">سيد لعروسي</option>
+                <option value="دار الطالب والطالبة زاوية بن احميدة (بئر كوات)">دار الطالب والطالبة زاوية بن احميدة (بئر كوات)</option>
+                <option value="دار الطالب والطالبة سيدي لعروسي 1">دار الطالب والطالبة سيدي لعروسي 1</option>
+                <option value="دار الطالب والطالبة سيدي لعروسي 2">دار الطالب والطالبة سيدي لعروسي 2</option>
+                <option value="دار الطالبة أقرمود">دار الطالبة أقرمود</option>
+                <option value="دار الطالبة تكاط">دار الطالبة تكاط</option>
+                <option value="دار الطالب تكاط">دار الطالب تكاط</option>
+                <option value="دار الطالب والطالبة سيدي الجازولي">دار الطالب والطالبة سيدي الجازولي</option>
+                <option value="دار الطالبة حد الدرى">دار الطالبة حد الدرى</option>
               </select>
               <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
@@ -1057,10 +852,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="newProfFullName" type="text" required placeholder="Nom complet (ex: Karim Alami)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/70" />
           <select id="newProfRegion" required class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white ar focus:outline-none focus:border-amber-500/70">
-            <option value="بئر كواة">بئر كواة</option>
-            <option value="اقرمود">اقرمود</option>
-            <option value="حد الدرة">حد الدرة</option>
-            <option value="سيد لعروسي">سيد لعروسي</option>
+            <option value="دار الطالب والطالبة زاوية بن احميدة (بئر كوات)">دار الطالب والطالبة زاوية بن احميدة (بئر كوات)</option>
+            <option value="دار الطالب والطالبة سيدي لعروسي 1">دار الطالب والطالبة سيدي لعروسي 1</option>
+            <option value="دار الطالب والطالبة سيدي لعروسي 2">دار الطالب والطالبة سيدي لعروسي 2</option>
+            <option value="دار الطالبة أقرمود">دار الطالبة أقرمود</option>
+            <option value="دار الطالبة تكاط">دار الطالبة تكاط</option>
+            <option value="دار الطالب تكاط">دار الطالب تكاط</option>
+            <option value="دار الطالب والطالبة سيدي الجازولي">دار الطالب والطالبة سيدي الجازولي</option>
+            <option value="دار الطالبة حد الدرى">دار الطالبة حد الدرى</option>
           </select>
           <input id="newProfUsername" type="text" required placeholder="Identifiant login (ex: karim)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/70" />
           <input id="newProfPassword" type="password" required minlength="4" placeholder="Mot de passe" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/70" />
@@ -1108,5 +907,1696 @@
       </form>
     </div>
   </div>
+
+  
+<!-- Email Report / Notification Modal (prevents blocked iframe redirects) -->
+  <div id="emailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-semibold text-white">Envoyer par Email</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Destinataire : <strong class="text-amber-300">associationfoursa1@gmail.com</strong></p>
+        </div>
+        <button id="closeEmailModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 transition" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="emailModalSubject" class="block text-xs text-slate-400 mb-1">Objet</label>
+          <input id="emailModalSubject" type="text" readonly class="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none" />
+        </div>
+        <div>
+          <label for="emailModalBody" class="block text-xs text-slate-400 mb-1">Contenu du rapport</label>
+          <textarea id="emailModalBody" rows="9" readonly class="w-full bg-slate-950/70 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 leading-relaxed resize-y focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 mt-5">
+        <button id="copyEmailBodyBtn" type="button" class="px-3.5 py-2 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white transition">
+          Copier le message
+        </button>
+        <a id="openGmailLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition">
+          Ouvrir dans Gmail
+        </a>
+        <a id="openMailtoLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-semibold transition">
+          App Email
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NOTIFICATION_EMAIL = "associationfoursa1@gmail.com";
+    const STORAGE_KEY = "forsa_asso_sessions_v3";
+    const PROFS_KEY = "forsa_asso_profs_v2";
+    const PROF_SESSION_KEY = "forsa_prof_session_v1";
+    const ADMIN_CREDS_KEY = "forsa_admin_creds_v1";
+    const ADMIN_SESSION_KEY = "forsa_admin_session_v1";
+
+    const DEFAULT_ADMIN_USER = "admin";
+    const DEFAULT_ADMIN_HASH = "69026c0f0496d7280e0e60d6a6d7222f81d011a90a39e5ec59f0bf503b4ae965";
+    const DEFAULT_PROF_HASH = "bfa92de5fc8010d3f721f6288eb969fa63244da77d358f53d31ca3c861a5a68d";
+
+    const REGIONS = [
+      "دار الطالب والطالبة زاوية بن احميدة (بئر كوات)",
+      "دار الطالب والطالبة سيدي لعروسي 1",
+      "دار الطالب والطالبة سيدي لعروسي 2",
+      "دار الطالبة أقرمود",
+      "دار الطالبة تكاط",
+      "دار الطالب تكاط",
+      "دار الطالب والطالبة سيدي الجازولي",
+      "دار الطالبة حد الدرى"
+    ];
+    const REGION_STYLES = {
+      "دار الطالب والطالبة زاوية بن احميدة (بئر كوات)": "border-amber-500/40 text-amber-300 bg-amber-500/10",
+      "دار الطالب والطالبة سيدي لعروسي 1": "border-orange-500/40 text-orange-300 bg-orange-500/10",
+      "دار الطالب والطالبة سيدي لعروسي 2": "border-rose-500/40 text-rose-300 bg-rose-500/10",
+      "دار الطالبة أقرمود": "border-sky-500/40 text-sky-300 bg-sky-500/10",
+      "دار الطالبة تكاط": "border-purple-500/40 text-purple-300 bg-purple-500/10",
+      "دار الطالب تكاط": "border-indigo-500/40 text-indigo-300 bg-indigo-500/10",
+      "دار الطالب والطالبة سيدي الجازولي": "border-teal-500/40 text-teal-300 bg-teal-500/10",
+      "دار الطالبة حد الدرى": "border-emerald-500/40 text-emerald-300 bg-emerald-500/10"
+    };
+
+    // ===== Supabase Client Initialization =====
+    const supaCfg = window.FORSA_SUPABASE_CONFIG || {};
+    const hasValidSupabaseConfig = (
+      typeof supaCfg.url === "string" &&
+      supaCfg.url.startsWith("https://") &&
+      !supaCfg.url.includes("VOTRE-PROJET") &&
+      typeof supaCfg.anonKey === "string" &&
+      supaCfg.anonKey.length > 20 &&
+      !supaCfg.anonKey.includes("VOTRE_CLE")
+    );
+    const supabaseClient = (hasValidSupabaseConfig && window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(supaCfg.url, supaCfg.anonKey)
+      : null;
+
+    let usingSupabase = false;
+    let realtimeChannel = null;
+
+    function updateDbStatusUI(mode, customText) {
+      const badge = document.getElementById("dbStatusBadge");
+      const dot = document.getElementById("dbStatusDot");
+      const text = document.getElementById("dbStatusText");
+      if (!badge || !dot || !text) return;
+
+      if (mode === "supabase") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal border border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
+        text.textContent = customText || "Supabase connecté";
+      } else if (mode === "loading") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal border border-sky-500/40 bg-sky-500/10 text-sky-300";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse";
+        text.textContent = customText || "Connexion...";
+      } else if (mode === "error") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal border border-rose-500/40 bg-rose-500/10 text-rose-300";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-rose-500";
+        text.textContent = customText || "Erreur DB (local)";
+      } else {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal border border-amber-500/40 bg-amber-500/10 text-amber-300";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
+        text.textContent = customText || "Mode local";
+      }
+    }
+
+    // Mappers DB <-> App
+    function mapProfFromDb(row) {
+      return {
+        id: row.id,
+        username: row.username,
+        fullName: row.full_name,
+        region: row.region,
+        passwordHash: row.password_hash
+      };
+    }
+
+    function mapProfToDb(p) {
+      return {
+        id: p.id,
+        username: p.username,
+        full_name: p.fullName,
+        region: p.region,
+        password_hash: p.passwordHash
+      };
+    }
+
+    function mapSessionFromDb(row) {
+      return {
+        id: row.id,
+        profId: row.prof_id,
+        nomProf: row.nom_prof,
+        nomEtudiant: row.nom_etudiant,
+        nombreEtudiants: row.nombre_etudiants,
+        region: row.region,
+        module: row.module,
+        titreModule: row.titre_module,
+        description: row.description,
+        createdAt: row.created_at
+      };
+    }
+
+    function mapSessionToDb(s) {
+      return {
+        id: s.id,
+        prof_id: s.profId || null,
+        nom_prof: s.nomProf,
+        nom_etudiant: s.nomEtudiant,
+        nombre_etudiants: Number(s.nombreEtudiants) || 1,
+        region: s.region,
+        module: s.module,
+        titre_module: s.titreModule,
+        description: s.description,
+        created_at: s.createdAt
+      };
+    }
+
+    // Pure JS SHA-256 (works reliably in ALL contexts: https, http, file://, sandbox iframes)
+    function sha256Pure(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      const lengthProperty = 'length';
+      let i, j;
+      let result = '';
+      const words = [];
+      let hash = sha256Pure.h = sha256Pure.h || [];
+      const k = sha256Pure.k = sha256Pure.k || [];
+      let primeCounter = k[lengthProperty];
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      const bytes = new TextEncoder().encode(ascii);
+      let bin = '';
+      for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const bitLen = bin.length * 8;
+      bin += String.fromCharCode(128);
+      while ((bin.length % 64) - 56) bin += String.fromCharCode(0);
+      for (i = 0; i < bin.length; i++) {
+        j = bin.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (bitLen / maxWord) | 0;
+      words[words.length] = bitLen | 0;
+      let h = hash.slice(0, 8);
+      for (j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = h.slice(0);
+        for (i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = h[0], e = h[4];
+          const temp1 = h[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & h[5]) ^ ((~e) & h[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+          h = [(temp1 + temp2) | 0].concat(h);
+          h[4] = (h[4] + temp1) | 0;
+        }
+        for (i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+      }
+      for (i = 0; i < 8; i++) {
+        for (j = 3; j + 1; j--) {
+          const b = (h[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function sha256Hex(text) {
+      return sha256Pure(String(text));
+    }
+
+    function createDefaultProfs() {
+      return [
+        { id: "prof-youssef", username: "youssef", fullName: "Youssef Benali", region: "دار الطالب والطالبة زاوية بن احميدة (بئر كوات)", passwordHash: DEFAULT_PROF_HASH },
+        { id: "prof-khadija", username: "khadija", fullName: "Khadija El Amrani", region: "دار الطالبة أقرمود", passwordHash: DEFAULT_PROF_HASH },
+        { id: "prof-rachid", username: "rachid", fullName: "Rachid Mansouri", region: "دار الطالبة حد الدرى", passwordHash: DEFAULT_PROF_HASH },
+        { id: "prof-nadia", username: "nadia", fullName: "Nadia Fassi", region: "دار الطالب والطالبة سيدي لعروسي 1", passwordHash: DEFAULT_PROF_HASH }
+      ];
+    }
+
+    function loadProfsLocal() {
+      try {
+        const raw = localStorage.getItem(PROFS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return createDefaultProfs();
+    }
+
+    function saveProfsLocal(list) {
+      try { localStorage.setItem(PROFS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setHours(10, 30, 0, 0);
+      d.setDate(d.getDate() - days);
+      return d.toISOString();
+    }
+
+    function createSampleData() {
+      return [
+        {
+          id: "sample-1",
+          profId: "prof-youssef",
+          nomProf: "Youssef Benali",
+          nomEtudiant: "Salma Idrissi",
+          nombreEtudiants: 1,
+          region: "دار الطالب والطالبة زاوية بن احميدة (بئر كوات)",
+          module: "Développement personnel",
+          titreModule: "Confiance en soi et prise de parole",
+          description: "Atelier pratique avec exercices de présentation orale devant le groupe et retour constructif.",
+          createdAt: daysAgoISO(0)
+        },
+        {
+          id: "sample-2",
+          profId: "prof-khadija",
+          nomProf: "Khadija El Amrani",
+          nomEtudiant: "Omar Tazi",
+          nombreEtudiants: 1,
+          region: "دار الطالبة أقرمود",
+          module: "Orientation & Projet",
+          titreModule: "Construction du projet personnel",
+          description: "Identification des forces, intérêts professionnels et définition des objectifs à court terme.",
+          createdAt: daysAgoISO(2)
+        },
+        {
+          id: "sample-3",
+          profId: "prof-rachid",
+          nomProf: "Rachid Mansouri",
+          nomEtudiant: "Amina Berrada",
+          nombreEtudiants: 1,
+          region: "دار الطالبة حد الدرى",
+          module: "Soutien scolaire",
+          titreModule: "Méthodologie de révision",
+          description: "Apprentissage de la méthode Pomodoro, fiches de synthèse et planification hebdomadaire.",
+          createdAt: daysAgoISO(4)
+        },
+        {
+          id: "sample-4",
+          profId: "prof-nadia",
+          nomProf: "Nadia Fassi",
+          nomEtudiant: "Hamza Chraibi",
+          nombreEtudiants: 1,
+          region: "دار الطالب والطالبة سيدي لعروسي 1",
+          module: "Communication & Soft Skills",
+          titreModule: "Travail en équipe et écoute active",
+          description: "Jeux de rôle en binôme pour développer l'écoute active et la résolution pacifique des conflits.",
+          createdAt: daysAgoISO(6)
+        },
+        {
+          id: "sample-5",
+          profId: "prof-youssef",
+          nomProf: "Youssef Benali",
+          nomEtudiant: "Imane Ziani",
+          nombreEtudiants: 1,
+          region: "دار الطالب والطالبة زاوية بن احميدة (بئر كوات)",
+          module: "Informatique & Bureautique",
+          titreModule: "Initiation à Word et Excel",
+          description: "Création d'un CV structuré et mise en forme d'un tableau de suivi simple.",
+          createdAt: daysAgoISO(12)
+        },
+        {
+          id: "sample-6",
+          profId: "prof-khadija",
+          nomProf: "Khadija El Amrani",
+          nomEtudiant: "Mehdi Alaoui",
+          nombreEtudiants: 1,
+          region: "دار الطالبة أقرمود",
+          module: "Développement personnel",
+          titreModule: "Gestion du temps et priorités",
+          description: "Utilisation de la matrice d'Eisenhower pour organiser les études et les activités associatives.",
+          createdAt: daysAgoISO(17)
+        }
+      ];
+    }
+
+    function loadSessionsLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return createSampleData();
+    }
+
+    function saveSessionsLocal(list) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function loadAdminCredsLocal() {
+      try {
+        const raw = localStorage.getItem(ADMIN_CREDS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.username && parsed.passwordHash) return parsed;
+        }
+      } catch (e) {}
+      return { username: DEFAULT_ADMIN_USER, passwordHash: DEFAULT_ADMIN_HASH };
+    }
+
+    function saveAdminCredsLocal(creds) {
+      try { localStorage.setItem(ADMIN_CREDS_KEY, JSON.stringify(creds)); } catch (e) {}
+    }
+
+    let profs = loadProfsLocal();
+    let sessions = loadSessionsLocal();
+    let adminCreds = loadAdminCredsLocal();
+    let currentView = "user";
+    let currentPeriod = "month";
+    let pendingDeleteId = null;
+    let regionChartInstance = null;
+    let moduleChartInstance = null;
+    let toastTimer = null;
+    let adminAuthMemory = false;
+    let activeProfIdMemory = null;
+
+    // ===== Supabase Sync Functions =====
+    async function syncFromSupabase(silent = false) {
+      if (!supabaseClient) {
+        usingSupabase = false;
+        updateDbStatusUI("local");
+        return false;
+      }
+      if (!silent) updateDbStatusUI("loading", "Synchronisation...");
+      try {
+        const [profsRes, sessionsRes, settingsRes] = await Promise.all([
+          supabaseClient.from("profs").select("*").order("created_at", { ascending: true }),
+          supabaseClient.from("sessions").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("app_settings").select("*").eq("key", "admin_creds").maybeSingle()
+        ]);
+
+        if (profsRes.error) throw profsRes.error;
+        if (sessionsRes.error) throw sessionsRes.error;
+
+        profs = (profsRes.data || []).map(mapProfFromDb);
+        sessions = (sessionsRes.data || []).map(mapSessionFromDb);
+        saveProfsLocal(profs);
+        saveSessionsLocal(sessions);
+
+        if (settingsRes && !settingsRes.error && settingsRes.data) {
+          adminCreds = {
+            username: settingsRes.data.username,
+            passwordHash: settingsRes.data.password_hash
+          };
+          saveAdminCredsLocal(adminCreds);
+        }
+
+        usingSupabase = true;
+        updateDbStatusUI("supabase");
+        rerenderCurrentView();
+        return true;
+      } catch (err) {
+        console.error("Supabase sync error:", err);
+        usingSupabase = false;
+        updateDbStatusUI("error", "Erreur DB (local)");
+        if (!silent) showToast("Erreur Supabase : vérifiez vos clés ou le script SQL.");
+        return false;
+      }
+    }
+
+    function setupRealtime() {
+      if (!supabaseClient || realtimeChannel) return;
+      try {
+        realtimeChannel = supabaseClient
+          .channel("forsa-live-changes")
+          .on("postgres_changes", { event: "*", schema: "public", table: "sessions" }, () => {
+            syncFromSupabase(true);
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "profs" }, () => {
+            syncFromSupabase(true);
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn("Realtime subscription skipped:", err);
+      }
+    }
+
+    function rerenderCurrentView() {
+      updateAdminTabIndicator();
+      if (currentView === "admin" && isAdminAuthenticated()) {
+        document.getElementById("activeAdminName").textContent = adminCreds.username;
+        renderAdmin();
+        const pm = document.getElementById("profsModal");
+        if (pm && !pm.classList.contains("hidden")) renderProfsList();
+      } else if (currentView === "user") {
+        const prof = getActiveProf();
+        if (prof) renderUserSide(prof);
+      }
+    }
+
+    function isAdminAuthenticated() {
+      try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch (e) { return adminAuthMemory; }
+    }
+
+    function setAdminAuthenticated(val) {
+      adminAuthMemory = !!val;
+      try {
+        if (val) sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+      updateAdminTabIndicator();
+    }
+
+    function getActiveProf() {
+      let id = activeProfIdMemory;
+      try { id = sessionStorage.getItem(PROF_SESSION_KEY) || id; } catch (e) {}
+      if (!id) return null;
+      return profs.find(p => p.id === id) || null;
+    }
+
+    function setActiveProf(prof) {
+      activeProfIdMemory = prof ? prof.id : null;
+      try {
+        if (prof) sessionStorage.setItem(PROF_SESSION_KEY, prof.id);
+        else sessionStorage.removeItem(PROF_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function updateAdminTabIndicator() {
+      const lockIcon = document.getElementById("adminLockIcon");
+      const badge = document.getElementById("adminBadge");
+      if (isAdminAuthenticated()) {
+        lockIcon.classList.add("hidden");
+        badge.classList.remove("hidden");
+        badge.textContent = sessions.length;
+      } else {
+        lockIcon.classList.remove("hidden");
+        badge.classList.add("hidden");
+      }
+    }
+
+    // Date & formatting helpers
+    function isWithinLastDays(isoStr, days) {
+      const t = new Date(isoStr).getTime();
+      if (Number.isNaN(t)) return false;
+      const diff = Date.now() - t;
+      return diff >= -86400000 && diff <= days * 86400000;
+    }
+
+    function isThisWeek(isoStr) { return isWithinLastDays(isoStr, 7); }
+
+    function isThisMonth(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return false;
+      const now = new Date();
+      return (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) || isWithinLastDays(isoStr, 30);
+    }
+
+    function formatDate(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = message;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 3200);
+    }
+
+    // Email payload builders
+    function buildSessionEmail(record) {
+      const subject = `[Association Forsa] Nouvelle séance — ${record.region} — ${record.nomProf}`;
+      const body = [
+        "Bonjour Association Forsa,",
+        "",
+        "Une nouvelle séance vient d'être enregistrée :",
+        `• Date : ${formatDate(record.createdAt)}`,
+        `• Professeur : ${record.nomProf}`,
+        `• Étudiants (${record.nombreEtudiants || 1}) : ${record.nomEtudiant}`,
+        `• Région : ${record.region}`,
+        `• Module : ${record.module}`,
+        `• Titre du module : ${record.titreModule}`,
+        `• Description : ${record.description}`,
+        "",
+        "— Plateforme Association Forsa"
+      ].join("\n");
+      return { subject, body };
+    }
+
+    function buildAdminSummaryEmail(list, periodLabel) {
+      const weekCount = sessions.filter(s => isThisWeek(s.createdAt)).length;
+      const monthCount = sessions.filter(s => isThisMonth(s.createdAt)).length;
+      const lines = [
+        `Rapport Association Forsa (${periodLabel})`,
+        `• Séances cette semaine : ${weekCount}`,
+        `• Séances ce mois : ${monthCount}`,
+        `• Fiches dans cette sélection : ${list.length}`,
+        "",
+        "Détails par région :"
+      ];
+      REGIONS.forEach(r => {
+        const w = sessions.filter(s => s.region === r && isThisWeek(s.createdAt)).length;
+        const m = sessions.filter(s => s.region === r && isThisMonth(s.createdAt)).length;
+        lines.push(`- ${r} : ${w} (semaine) / ${m} (mois)`);
+      });
+      if (list.length > 0) {
+        lines.push("", "Dernières fiches :");
+        list.slice(0, 15).forEach(s => {
+          lines.push(`• [${formatDate(s.createdAt)}] ${s.region} | Prof: ${s.nomProf} | Étudiants (${s.nombreEtudiants || 1}): ${s.nomEtudiant} | ${s.module}: ${s.titreModule}`);
+        });
+      }
+      const subject = `[Association Forsa] Rapport statistiques — ${periodLabel}`;
+      return { subject, body: lines.join("\n") };
+    }
+
+    function openEmailModal(payload) {
+      const subject = payload.subject || "";
+      const body = payload.body || "";
+      document.getElementById("emailModalSubject").value = subject;
+      document.getElementById("emailModalBody").value = body;
+      document.getElementById("openGmailLink").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(NOTIFICATION_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      document.getElementById("openMailtoLink").href = `mailto:${NOTIFICATION_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const modal = document.getElementById("emailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEmailModal() {
+      const modal = document.getElementById("emailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function filterByPeriod(list, period) {
+      if (period === "week") return list.filter(s => isThisWeek(s.createdAt));
+      if (period === "month") return list.filter(s => isThisMonth(s.createdAt));
+      return list.slice();
+    }
+
+    function getFilteredAdminSessions() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const regionVal = document.getElementById("regionFilter").value;
+      return filterByPeriod(sessions, currentPeriod)
+        .filter(s => {
+          if (regionVal && s.region !== regionVal) return false;
+          if (!query) return true;
+          return (
+            s.nomProf.toLowerCase().includes(query) ||
+            s.nomEtudiant.toLowerCase().includes(query) ||
+            s.module.toLowerCase().includes(query) ||
+            s.titreModule.toLowerCase().includes(query) ||
+            s.region.toLowerCase().includes(query) ||
+            s.description.toLowerCase().includes(query)
+          );
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    // View Switching
+    function switchView(view) {
+      currentView = view;
+      const viewProfLogin = document.getElementById("viewProfLogin");
+      const viewUser = document.getElementById("viewUser");
+      const viewAdminLogin = document.getElementById("viewAdminLogin");
+      const viewAdmin = document.getElementById("viewAdmin");
+      const tabUser = document.getElementById("tabUser");
+      const tabAdmin = document.getElementById("tabAdmin");
+
+      const activeClasses = ["bg-white", "text-slate-950", "shadow-sm"];
+      const inactiveClasses = ["text-slate-300", "hover:text-white", "hover:bg-slate-800/70"];
+
+      updateAdminTabIndicator();
+      viewProfLogin.classList.add("hidden");
+      viewUser.classList.add("hidden");
+      viewAdminLogin.classList.add("hidden");
+      viewAdmin.classList.add("hidden");
+
+      if (view === "user") {
+        tabUser.classList.add(...activeClasses);
+        tabUser.classList.remove(...inactiveClasses);
+        tabAdmin.classList.remove(...activeClasses);
+        tabAdmin.classList.add(...inactiveClasses);
+
+        const prof = getActiveProf();
+        if (prof) {
+          viewUser.classList.remove("hidden");
+          renderUserSide(prof);
+        } else {
+          viewProfLogin.classList.remove("hidden");
+          document.getElementById("profLoginError").classList.add("hidden");
+        }
+      } else {
+        tabAdmin.classList.add(...activeClasses);
+        tabAdmin.classList.remove(...inactiveClasses);
+        tabUser.classList.remove(...activeClasses);
+        tabUser.classList.add(...inactiveClasses);
+
+        if (isAdminAuthenticated()) {
+          viewAdmin.classList.remove("hidden");
+          document.getElementById("activeAdminName").textContent = adminCreds.username;
+          renderAdmin();
+        } else {
+          viewAdminLogin.classList.remove("hidden");
+          document.getElementById("loginError").classList.add("hidden");
+        }
+      }
+    }
+
+    // Strict Isolation: prof ONLY sees their own sessions & stats
+    function renderUserSide(prof) {
+      if (!prof) return;
+      document.getElementById("activeProfName").textContent = prof.fullName;
+      const badge = document.getElementById("activeProfRegionBadge");
+      badge.textContent = prof.region;
+      badge.className = `text-[11px] px-2.5 py-0.5 rounded-full border ar ${REGION_STYLES[prof.region] || "border-slate-700 text-slate-300"}`;
+
+      document.getElementById("nomProf").value = prof.fullName;
+      document.getElementById("region").value = prof.region;
+
+      const mySessions = sessions
+        .filter(s => s.profId === prof.id || (s.nomProf.toLowerCase() === prof.fullName.toLowerCase() && s.region === prof.region))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      document.getElementById("userWeekCount").textContent = mySessions.filter(s => isThisWeek(s.createdAt)).length;
+      document.getElementById("userMonthCount").textContent = mySessions.filter(s => isThisMonth(s.createdAt)).length;
+      document.getElementById("profTotalCount").textContent = `${mySessions.length} fiche(s)`;
+      updateAdminTabIndicator();
+
+      const container = document.getElementById("recentList");
+      if (mySessions.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Vous n'avez pas encore enregistré de séance.</p>`;
+        return;
+      }
+
+      container.innerHTML = mySessions.map(s => `
+        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm font-medium text-white truncate">${escapeHtml(s.nomEtudiant)}</p>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 shrink-0">${escapeHtml(s.nombreEtudiants || 1)} étudiant(s)</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5">${formatDate(s.createdAt)}</p>
+          <p class="text-xs text-amber-400/90 mt-1 truncate">${escapeHtml(s.module)} — ${escapeHtml(s.titreModule)}</p>
+          <p class="text-xs text-slate-400 mt-1.5 line-clamp-2">${escapeHtml(s.description)}</p>
+          <div class="mt-2.5 flex justify-end">
+            <button type="button" data-email-id="${escapeHtml(s.id)}" class="prof-email-btn text-[11px] text-sky-400 hover:text-sky-300 font-medium transition">
+              Envoyer par email →
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const weekList = sessions.filter(s => isThisWeek(s.createdAt));
+      const monthList = sessions.filter(s => isThisMonth(s.createdAt));
+      const weekCounts = REGIONS.map(r => weekList.filter(s => s.region === r).length);
+      const monthCounts = REGIONS.map(r => monthList.filter(s => s.region === r).length);
+
+      const regionCtx = document.getElementById("regionChart");
+      if (regionChartInstance) regionChartInstance.destroy();
+      regionChartInstance = new Chart(regionCtx, {
+        type: "bar",
+        data: {
+          labels: REGIONS,
+          datasets: [
+            {
+              label: "Cette semaine",
+              data: weekCounts,
+              backgroundColor: "#F59E0B",
+              borderRadius: 6,
+              maxBarThickness: 32
+            },
+            {
+              label: "Ce mois",
+              data: monthCounts,
+              backgroundColor: "#0B5D8F",
+              borderRadius: 6,
+              maxBarThickness: 32
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#FFFFFF",
+              borderColor: "#CBD5E1",
+              borderWidth: 1,
+              titleColor: "#0F172A",
+              bodyColor: "#334155"
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#64748B", font: { size: 11 } },
+              grid: { color: "#E2E8F0" }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: "#334155", font: { family: "Cairo, Inter, sans-serif", size: 11, weight: "600" } }
+            }
+          }
+        }
+      });
+
+      const periodItems = filterByPeriod(sessions, currentPeriod);
+      const moduleMap = {};
+      periodItems.forEach(s => {
+        const key = s.module || "Autre";
+        moduleMap[key] = (moduleMap[key] || 0) + 1;
+      });
+      const modLabels = Object.keys(moduleMap);
+      const modValues = Object.values(moduleMap);
+      const palette = ["#0B5D8F", "#F59E0B", "#68A82B", "#E84C1E", "#0EA5E9", "#8B5CF6", "#14B8A6"];
+
+      const periodNames = { week: "Cette semaine", month: "Ce mois", all: "Toutes les périodes" };
+      document.getElementById("moduleChartSub").textContent = periodNames[currentPeriod] || "";
+
+      const moduleCtx = document.getElementById("moduleChart");
+      if (moduleChartInstance) moduleChartInstance.destroy();
+      moduleChartInstance = new Chart(moduleCtx, {
+        type: "doughnut",
+        data: {
+          labels: modLabels.length ? modLabels : ["Aucune donnée"],
+          datasets: [{
+            data: modValues.length ? modValues : [1],
+            backgroundColor: modValues.length ? modLabels.map((_, i) => palette[i % palette.length]) : ["#CBD5E1"],
+            borderColor: "#FFFFFF",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "bottom", labels: { color: "#334155", boxWidth: 10, padding: 12, font: { size: 11, weight: "500" } } },
+            tooltip: {
+              backgroundColor: "#FFFFFF",
+              borderColor: "#CBD5E1",
+              borderWidth: 1,
+              titleColor: "#0F172A",
+              bodyColor: "#334155"
+            }
+          }
+        }
+      });
+    }
+
+    function renderAdmin() {
+      if (!isAdminAuthenticated()) return;
+      const weekList = sessions.filter(s => isThisWeek(s.createdAt));
+      const monthList = sessions.filter(s => isThisMonth(s.createdAt));
+      const periodItems = filterByPeriod(sessions, currentPeriod);
+
+      updateAdminTabIndicator();
+      document.getElementById("kpiWeek").textContent = weekList.length;
+      document.getElementById("kpiMonth").textContent = monthList.length;
+
+      const totalStudentsCount = periodItems.reduce((sum, s) => sum + (Number(s.nombreEtudiants) > 0 ? Number(s.nombreEtudiants) : 1), 0);
+      const uniqueProfs = new Set(periodItems.map(s => s.nomProf.trim().toLowerCase()).filter(Boolean));
+      document.getElementById("kpiStudents").textContent = totalStudentsCount;
+      document.getElementById("kpiProfs").textContent = uniqueProfs.size;
+
+      const subLabel = currentPeriod === "week" ? "Cette semaine" : currentPeriod === "month" ? "Ce mois" : "Total global";
+      document.getElementById("kpiStudentsSub").textContent = subLabel;
+      document.getElementById("kpiProfsSub").textContent = subLabel;
+
+      document.querySelectorAll(".period-btn").forEach(btn => {
+        const active = btn.dataset.period === currentPeriod;
+        if (active) {
+          btn.classList.add("bg-white", "text-slate-950", "border-white");
+          btn.classList.remove("border-slate-700", "text-slate-300", "hover:bg-slate-800");
+        } else {
+          btn.classList.remove("bg-white", "text-slate-950", "border-white");
+          btn.classList.add("border-slate-700", "text-slate-300", "hover:bg-slate-800");
+        }
+      });
+
+      renderCharts();
+
+      const filtered = getFilteredAdminSessions();
+      document.getElementById("filteredCount").textContent = `(${filtered.length})`;
+
+      const grid = document.getElementById("recordsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 text-center">
+            <p class="text-sm text-slate-300 font-medium">Aucune séance trouvée</p>
+            <p class="text-xs text-slate-500 mt-1">Modifiez vos filtres ou attendez l'envoi d'une fiche par un professeur.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <article class="bg-slate-900/70 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Professeur</p>
+                <h2 class="font-semibold text-base text-white truncate">${escapeHtml(s.nomProf)}</h2>
+              </div>
+              <span class="text-xs px-2.5 py-0.5 rounded-full border shrink-0 ar ${REGION_STYLES[s.region] || 'border-slate-700 text-slate-300'}">
+                ${escapeHtml(s.region)}
+              </span>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1.5">
+              <p class="text-xs text-slate-400">
+                <span class="text-slate-500">Étudiants (${escapeHtml(s.nombreEtudiants || 1)}) :</span> <span class="text-slate-200 font-medium">${escapeHtml(s.nomEtudiant)}</span>
+              </p>
+              <p class="text-xs text-amber-400 font-medium">${escapeHtml(s.module)}</p>
+              <p class="text-sm text-slate-200 font-medium">${escapeHtml(s.titreModule)}</p>
+              <p class="text-xs text-slate-400 leading-relaxed pt-1">${escapeHtml(s.description)}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800/70 text-xs text-slate-500">
+            <span>${formatDate(s.createdAt)}</span>
+            <button
+              type="button"
+              data-delete-id="${escapeHtml(s.id)}"
+              class="delete-btn text-slate-400 hover:text-rose-400 transition font-medium"
+            >
+              Supprimer
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Manage Professors List in Admin Modal
+    function renderProfsList() {
+      const container = document.getElementById("profsListContainer");
+      if (profs.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Aucun compte professeur.</p>`;
+        return;
+      }
+      container.innerHTML = profs.map(p => {
+        const count = sessions.filter(s => s.profId === p.id).length;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl px-3.5 py-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-medium text-white truncate">${escapeHtml(p.fullName)}</p>
+                <span class="text-[11px] px-2 py-0.5 rounded-full border ar ${REGION_STYLES[p.region] || 'border-slate-700 text-slate-300'}">${escapeHtml(p.region)}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Identifiant : <span class="text-slate-200 font-mono">${escapeHtml(p.username)}</span> • ${count} fiche(s)</p>
+            </div>
+            <button type="button" data-del-prof="${escapeHtml(p.id)}" class="del-prof-btn text-xs text-rose-400 hover:text-rose-300 font-medium px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
+              Supprimer
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Export CSV
+    function exportCsv() {
+      if (!isAdminAuthenticated()) return;
+      const list = getFilteredAdminSessions();
+      if (list.length === 0) {
+        showToast("Aucune donnée à exporter");
+        return;
+      }
+      const headers = ["Date", "Nom de prof", "Nom des étudiants", "Nombre d'étudiants", "Région", "Module", "Titre de module", "Description"];
+      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = list.map(s => [
+        formatDate(s.createdAt),
+        s.nomProf,
+        s.nomEtudiant,
+        s.nombreEtudiants || 1,
+        s.region,
+        s.module,
+        s.titreModule,
+        s.description
+      ].map(csvCell).join(","));
+
+      const csvContent = "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `forsa_seances_${currentPeriod}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Export CSV téléchargé");
+    }
+
+    // Delete modal
+    function openDeleteModal(id) {
+      pendingDeleteId = id;
+      const item = sessions.find(s => s.id === id);
+      document.getElementById("confirmModalDesc").textContent = item
+        ? `Supprimer la séance de "${item.nomEtudiant}" (${item.region}) ?`
+        : "Cette action retirera la fiche des statistiques.";
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // Events: Navigation
+    document.getElementById("tabUser").addEventListener("click", () => switchView("user"));
+    document.getElementById("tabAdmin").addEventListener("click", () => switchView("admin"));
+    document.getElementById("backToUserFromLogin").addEventListener("click", () => switchView("user"));
+    document.getElementById("goToAdminLoginFromProf").addEventListener("click", () => switchView("admin"));
+
+    // Refresh buttons
+    document.getElementById("refreshProfBtn").addEventListener("click", async () => {
+      if (supabaseClient) {
+        const ok = await syncFromSupabase(false);
+        if (ok) showToast("Données actualisées depuis Supabase");
+      } else {
+        profs = loadProfsLocal();
+        sessions = loadSessionsLocal();
+        rerenderCurrentView();
+        showToast("Données locales actualisées");
+      }
+    });
+    document.getElementById("refreshAdminBtn").addEventListener("click", async () => {
+      if (supabaseClient) {
+        const ok = await syncFromSupabase(false);
+        if (ok) showToast("Données actualisées depuis Supabase");
+      } else {
+        profs = loadProfsLocal();
+        sessions = loadSessionsLocal();
+        rerenderCurrentView();
+        showToast("Données locales actualisées");
+      }
+    });
+
+    // Password toggles
+    document.getElementById("toggleProfPwBtn").addEventListener("click", () => {
+      const inp = document.getElementById("profLoginPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    document.getElementById("togglePasswordBtn").addEventListener("click", () => {
+      const inp = document.getElementById("loginPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    // Switch between Prof Login and Create Account tabs
+    function switchProfAuthTab(mode) {
+      const loginForm = document.getElementById("profLoginForm");
+      const regForm = document.getElementById("profRegisterForm");
+      const tabLogin = document.getElementById("authTabLogin");
+      const tabReg = document.getElementById("authTabRegister");
+      const title = document.getElementById("profAuthTitle");
+      const sub = document.getElementById("profAuthSub");
+
+      document.getElementById("profLoginError").classList.add("hidden");
+      document.getElementById("profRegisterError").classList.add("hidden");
+
+      if (mode === "register") {
+        loginForm.classList.add("hidden");
+        regForm.classList.remove("hidden");
+        tabReg.classList.add("bg-amber-500", "text-slate-950");
+        tabReg.classList.remove("text-slate-400", "hover:text-white");
+        tabLogin.classList.remove("bg-sky-500", "text-slate-950");
+        tabLogin.classList.add("text-slate-400", "hover:text-white");
+        title.textContent = "Créer un compte Professeur";
+        sub.textContent = "Créez votre accès personnel lié à votre région.";
+      } else {
+        regForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        tabLogin.classList.add("bg-sky-500", "text-slate-950");
+        tabLogin.classList.remove("text-slate-400", "hover:text-white");
+        tabReg.classList.remove("bg-amber-500", "text-slate-950");
+        tabReg.classList.add("text-slate-400", "hover:text-white");
+        title.textContent = "Connexion Professeur";
+        sub.textContent = "Chaque professeur accède uniquement à sa région et à ses propres séances.";
+      }
+    }
+
+    document.getElementById("authTabLogin").addEventListener("click", () => switchProfAuthTab("login"));
+    document.getElementById("authTabRegister").addEventListener("click", () => switchProfAuthTab("register"));
+
+    // Prof Self-Registration (Create Account)
+    document.getElementById("profRegisterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("profRegisterError");
+      const fullName = document.getElementById("regFullName").value.trim();
+      const region = document.getElementById("regRegion").value;
+      const username = document.getElementById("regUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+      const password = document.getElementById("regPassword").value;
+      const confirmPw = document.getElementById("regPasswordConfirm").value;
+
+      if (!fullName || !region || !username || !password) {
+        errBox.textContent = "Veuillez remplir tous les champs obligatoires.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (password.length < 4) {
+        errBox.textContent = "Le mot de passe doit contenir au moins 4 caractères.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (password !== confirmPw) {
+        errBox.textContent = "Les deux mots de passe ne correspondent pas.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (usingSupabase) {
+        await syncFromSupabase(true);
+      }
+
+      if (profs.some(p => p.username.toLowerCase() === username) || username === adminCreds.username.toLowerCase()) {
+        errBox.textContent = "Cet identifiant est déjà utilisé. Choisissez-en un autre.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const passwordHash = await sha256Hex(password);
+      const newProf = {
+        id: "prof-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        username,
+        fullName,
+        region,
+        passwordHash
+      };
+
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from("profs").insert(mapProfToDb(newProf));
+        if (error) {
+          errBox.textContent = "Impossible d'enregistrer sur Supabase : " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+      }
+
+      profs.push(newProf);
+      saveProfsLocal(profs);
+      document.getElementById("profRegisterForm").reset();
+      errBox.classList.add("hidden");
+      setActiveProf(newProf);
+      switchProfAuthTab("login");
+      renderStudentRows();
+      switchView("user");
+      showToast(`Compte créé ! Bienvenue ${fullName} (${region})`);
+    });
+
+    // Prof Login
+    document.getElementById("profLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("profLoginError");
+      const username = document.getElementById("profLoginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("profLoginPassword").value;
+
+      if (supabaseClient && !usingSupabase) {
+        await syncFromSupabase(true);
+      } else if (usingSupabase) {
+        await syncFromSupabase(true);
+      }
+
+      const pwHash = await sha256Hex(password);
+      const matchedUser = profs.find(p => p.username.toLowerCase() === username);
+      if (!matchedUser) {
+        errBox.textContent = `Le compte "${username}" n'existe pas. Cliquez sur "Créer un compte" pour le créer.`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (matchedUser.passwordHash !== pwHash) {
+        errBox.textContent = "Mot de passe incorrect pour ce compte.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      document.getElementById("profLoginForm").reset();
+      document.getElementById("emailConfirmBox").classList.add("hidden");
+      setActiveProf(matchedUser);
+      switchView("user");
+      showToast(`Bienvenue ${matchedUser.fullName} (${matchedUser.region})`);
+    });
+
+    document.getElementById("logoutProfBtn").addEventListener("click", () => {
+      setActiveProf(null);
+      document.getElementById("emailConfirmBox").classList.add("hidden");
+      switchView("user");
+      showToast("Déconnexion réussie");
+    });
+
+    // Dynamic Students List (i++)
+    let studentRows = [""];
+
+    function syncStudentsCount() {
+      const filled = studentRows.map(v => v.trim()).filter(Boolean).length;
+      document.getElementById("nombreEtudiants").value = filled;
+      document.getElementById("studentsLiveBadge").textContent = `${filled} / ${studentRows.length}`;
+    }
+
+    function renderStudentRows(focusIndex = null) {
+      const container = document.getElementById("studentsRowsContainer");
+      container.innerHTML = studentRows.map((val, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700 text-amber-400 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+            ${idx + 1}
+          </span>
+          <input
+            type="text"
+            data-student-idx="${idx}"
+            value="${escapeHtml(val)}"
+            placeholder="Nom de l'étudiant #${idx + 1}"
+            class="student-name-input flex-1 min-w-0 bg-slate-950/80 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/70 transition"
+          />
+          <button
+            type="button"
+            data-remove-idx="${idx}"
+            title="Retirer"
+            aria-label="Retirer l'étudiant ${idx + 1}"
+            class="remove-student-btn w-9 h-9 rounded-lg border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10 transition flex items-center justify-center shrink-0 ${studentRows.length <= 1 ? 'opacity-30 cursor-not-allowed' : ''}"
+            ${studentRows.length <= 1 ? 'disabled' : ''}
+          >
+            ×
+          </button>
+        </div>
+      `).join("");
+
+      syncStudentsCount();
+
+      if (focusIndex !== null) {
+        const target = container.querySelector(`input[data-student-idx="${focusIndex}"]`);
+        if (target) {
+          target.focus();
+          target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    function addStudentRow(focus = true) {
+      studentRows.push("");
+      renderStudentRows(focus ? studentRows.length - 1 : null);
+    }
+
+    document.getElementById("addStudentRowBtn").addEventListener("click", () => addStudentRow(true));
+
+    document.getElementById("studentsRowsContainer").addEventListener("input", (e) => {
+      if (e.target.classList.contains("student-name-input")) {
+        const idx = parseInt(e.target.dataset.studentIdx, 10);
+        if (!Number.isNaN(idx)) {
+          studentRows[idx] = e.target.value;
+          syncStudentsCount();
+        }
+      }
+    });
+
+    document.getElementById("studentsRowsContainer").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.classList.contains("student-name-input")) {
+        e.preventDefault();
+        const idx = parseInt(e.target.dataset.studentIdx, 10);
+        if (idx === studentRows.length - 1) {
+          addStudentRow(true);
+        } else {
+          const next = document.querySelector(`input[data-student-idx="${idx + 1}"]`);
+          if (next) next.focus();
+        }
+      }
+    });
+
+    document.getElementById("studentsRowsContainer").addEventListener("click", (e) => {
+      const btn = e.target.closest(".remove-student-btn");
+      if (!btn || studentRows.length <= 1) return;
+      const idx = parseInt(btn.dataset.removeIdx, 10);
+      if (!Number.isNaN(idx)) {
+        studentRows.splice(idx, 1);
+        renderStudentRows(Math.max(0, idx - 1));
+      }
+    });
+
+    // Session Form Submit + Supabase Save + Email Notification
+    document.getElementById("sessionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prof = getActiveProf();
+      if (!prof) { switchView("user"); return; }
+
+      const studentNames = studentRows.map(v => v.trim()).filter(Boolean);
+      const nomEtudiant = studentNames.join(", ");
+      const nombreEtudiants = studentNames.length;
+      const moduleName = document.getElementById("module").value.trim();
+      const titreModule = document.getElementById("titreModule").value.trim();
+      const description = document.getElementById("description").value.trim();
+      const shouldNotify = document.getElementById("autoEmailCheckbox").checked;
+      const errBox = document.getElementById("formError");
+
+      if (nombreEtudiants < 1 || !moduleName || !titreModule || !description) {
+        errBox.textContent = "Veuillez remplir tous les champs obligatoires.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      const newRecord = {
+        id: "rec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        profId: prof.id,
+        nomProf: prof.fullName,
+        nomEtudiant,
+        nombreEtudiants,
+        region: prof.region,
+        module: moduleName,
+        titreModule,
+        description,
+        createdAt: new Date().toISOString()
+      };
+
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from("sessions").insert(mapSessionToDb(newRecord));
+        if (error) {
+          errBox.textContent = "Erreur lors de l'enregistrement Supabase : " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+      }
+
+      sessions.unshift(newRecord);
+      saveSessionsLocal(sessions);
+
+      studentRows = [""];
+      renderStudentRows();
+      document.getElementById("module").value = "";
+      document.getElementById("titreModule").value = "";
+      document.getElementById("description").value = "";
+
+      const confirmBox = document.getElementById("emailConfirmBox");
+      const manualBtn = document.getElementById("manualMailtoLink");
+      manualBtn.dataset.lastId = newRecord.id;
+      document.getElementById("emailSendStatus").textContent = usingSupabase
+        ? `Sauvegardée sur Supabase. Cliquez sur "Envoyer par Email" pour notifier ${NOTIFICATION_EMAIL}.`
+        : `Cliquez sur "Envoyer par Email" pour transmettre à ${NOTIFICATION_EMAIL}.`;
+      confirmBox.classList.remove("hidden");
+
+      renderUserSide(prof);
+      showToast(usingSupabase ? "Séance enregistrée sur Supabase" : "Séance enregistrée (local)");
+
+      if (shouldNotify) {
+        try {
+          fetch(`https://formsubmit.co/ajax/${NOTIFICATION_EMAIL}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: `[Association Forsa] Nouvelle séance — ${newRecord.region} — ${newRecord.nomProf}`,
+              Professeur: newRecord.nomProf,
+              Etudiants: newRecord.nomEtudiant,
+              Nombre_Etudiants: newRecord.nombreEtudiants,
+              Region: newRecord.region,
+              Module: newRecord.module,
+              Titre_Module: newRecord.titreModule,
+              Description: newRecord.description,
+              Date: formatDate(newRecord.createdAt)
+            })
+          }).then(res => {
+            if (res && res.ok) {
+              document.getElementById("emailSendStatus").textContent = `Email transmis vers ${NOTIFICATION_EMAIL}.`;
+            }
+          }).catch(() => {});
+        } catch (err) {}
+      }
+    });
+
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      studentRows = [""];
+      renderStudentRows();
+      document.getElementById("module").value = "";
+      document.getElementById("titreModule").value = "";
+      document.getElementById("description").value = "";
+      document.getElementById("formError").classList.add("hidden");
+    });
+
+    // Admin Login
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      if (Date.now() < lockoutUntil) {
+        const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+        errBox.textContent = `Trop de tentatives. Réessayez dans ${secs} secondes.`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      if (supabaseClient) {
+        await syncFromSupabase(true);
+      }
+
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const inputHash = await sha256Hex(password);
+
+      if (username.toLowerCase() === adminCreds.username.trim().toLowerCase() && inputHash === adminCreds.passwordHash) {
+        failedAttempts = 0;
+        errBox.classList.add("hidden");
+        document.getElementById("adminLoginForm").reset();
+        setAdminAuthenticated(true);
+        switchView("admin");
+        showToast("Bienvenue dans l'Espace Admin");
+      } else {
+        failedAttempts += 1;
+        if (failedAttempts >= 5) {
+          lockoutUntil = Date.now() + 30000;
+          failedAttempts = 0;
+          errBox.textContent = "5 tentatives échouées. Compte bloqué 30 secondes.";
+        } else {
+          errBox.textContent = "Identifiant ou mot de passe incorrect.";
+        }
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+      setAdminAuthenticated(false);
+      switchView("admin");
+      showToast("Déconnexion Admin réussie");
+    });
+
+    // Admin Manage Profs Modal
+    document.getElementById("openProfsModalBtn").addEventListener("click", () => {
+      if (!isAdminAuthenticated()) return;
+      document.getElementById("addProfError").classList.add("hidden");
+      renderProfsList();
+      const m = document.getElementById("profsModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    function closeProfsModal() {
+      const m = document.getElementById("profsModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    document.getElementById("closeProfsModalBtn").addEventListener("click", closeProfsModal);
+    document.getElementById("profsModal").addEventListener("click", (e) => {
+      if (e.target.id === "profsModal") closeProfsModal();
+    });
+
+    document.getElementById("addProfForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminAuthenticated()) return;
+      const errBox = document.getElementById("addProfError");
+      const fullName = document.getElementById("newProfFullName").value.trim();
+      const region = document.getElementById("newProfRegion").value;
+      const username = document.getElementById("newProfUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+      const password = document.getElementById("newProfPassword").value;
+
+      if (!fullName || !username || password.length < 4) {
+        errBox.textContent = "Remplissez tous les champs (mot de passe min. 4 caractères).";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (profs.some(p => p.username.toLowerCase() === username)) {
+        errBox.textContent = "Cet identifiant existe déjà.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const passwordHash = await sha256Hex(password);
+      const newProf = {
+        id: "prof-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+        username,
+        fullName,
+        region,
+        passwordHash
+      };
+
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from("profs").insert(mapProfToDb(newProf));
+        if (error) {
+          errBox.textContent = "Erreur Supabase : " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+      }
+
+      profs.push(newProf);
+      saveProfsLocal(profs);
+      e.target.reset();
+      errBox.classList.add("hidden");
+      renderProfsList();
+      showToast(`Compte créé pour ${fullName}`);
+    });
+
+    document.getElementById("profsListContainer").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".del-prof-btn");
+      if (!btn || !isAdminAuthenticated()) return;
+      const id = btn.dataset.delProf;
+      if (profs.length <= 1) {
+        showToast("Impossible de supprimer le dernier professeur");
+        return;
+      }
+
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from("profs").delete().eq("id", id);
+        if (error) {
+          showToast("Erreur Supabase : " + error.message);
+          return;
+        }
+      }
+
+      profs = profs.filter(p => p.id !== id);
+      saveProfsLocal(profs);
+      if (getActiveProf() && getActiveProf().id === id) setActiveProf(null);
+      renderProfsList();
+      showToast("Compte professeur supprimé");
+    });
+
+    // Admin Change Password Modal
+    document.getElementById("openPwModalBtn").addEventListener("click", () => {
+      if (!isAdminAuthenticated()) return;
+      document.getElementById("newAdminUser").value = adminCreds.username;
+      document.getElementById("currentAdminPw").value = "";
+      document.getElementById("newAdminPw").value = "";
+      document.getElementById("pwModalError").classList.add("hidden");
+      const m = document.getElementById("passwordModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    });
+    function closePwModal() {
+      const m = document.getElementById("passwordModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    document.getElementById("cancelPwBtn").addEventListener("click", closePwModal);
+    document.getElementById("passwordModal").addEventListener("click", (e) => {
+      if (e.target.id === "passwordModal") closePwModal();
+    });
+    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminAuthenticated()) return;
+      const errBox = document.getElementById("pwModalError");
+      const newUser = document.getElementById("newAdminUser").value.trim();
+      const currentPw = document.getElementById("currentAdminPw").value;
+      const newPw = document.getElementById("newAdminPw").value;
+      const currentHash = await sha256Hex(currentPw);
+
+      if (!newUser) {
+        errBox.textContent = "L'identifiant ne peut pas être vide.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (currentHash !== adminCreds.passwordHash) {
+        errBox.textContent = "Le mot de passe actuel est incorrect.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (newPw.length < 6) {
+        errBox.textContent = "Le nouveau mot de passe doit contenir au moins 6 caractères.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const newHash = await sha256Hex(newPw);
+
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient
+          .from("app_settings")
+          .upsert({
+            key: "admin_creds",
+            username: newUser,
+            password_hash: newHash,
+            updated_at: new Date().toISOString()
+          });
+        if (error) {
+          errBox.textContent = "Erreur Supabase : " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+      }
+
+      adminCreds = { username: newUser, passwordHash: newHash };
+      saveAdminCredsLocal(adminCreds);
+      document.getElementById("activeAdminName").textContent = newUser;
+      closePwModal();
+      showToast("Identifiants Admin mis à jour");
+    });
+
+    // Admin Filters / Actions
+    document.querySelectorAll(".period-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentPeriod = btn.dataset.period;
+        renderAdmin();
+      });
+    });
+    document.getElementById("searchInput").addEventListener("input", renderAdmin);
+    document.getElementById("regionFilter").addEventListener("change", renderAdmin);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("emailSummaryBtn").addEventListener("click", () => {
+      if (!isAdminAuthenticated()) return;
+      const list = getFilteredAdminSessions();
+      const label = currentPeriod === "week" ? "Cette semaine" : currentPeriod === "month" ? "Ce mois" : "Global";
+      openEmailModal(buildAdminSummaryEmail(list, label));
+    });
+
+    // Modal listeners + copy fallback
+    document.getElementById("closeEmailModalBtn").addEventListener("click", closeEmailModal);
+    document.getElementById("emailModal").addEventListener("click", (e) => {
+      if (e.target.id === "emailModal") closeEmailModal();
+    });
+    document.getElementById("copyEmailBodyBtn").addEventListener("click", () => {
+      const subject = document.getElementById("emailModalSubject").value;
+      const body = document.getElementById("emailModalBody").value;
+      const fullText = `À : ${NOTIFICATION_EMAIL}\nObjet : ${subject}\n\n${body}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(() => {
+          showToast("Rapport copié dans le presse-papiers");
+        }).catch(() => fallbackCopy(fullText));
+      } else {
+        fallbackCopy(fullText);
+      }
+    });
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Rapport copié dans le presse-papiers");
+      } catch (err) {
+        showToast("Sélectionnez et copiez le texte manuellement");
+      }
+      document.body.removeChild(ta);
+    }
+    document.getElementById("manualMailtoLink").addEventListener("click", () => {
+      const id = document.getElementById("manualMailtoLink").dataset.lastId;
+      const rec = sessions.find(s => s.id === id);
+      if (rec) openEmailModal(buildSessionEmail(rec));
+    });
+    document.getElementById("recentList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".prof-email-btn");
+      if (!btn) return;
+      const rec = sessions.find(s => s.id === btn.dataset.emailId);
+      if (rec) openEmailModal(buildSessionEmail(rec));
+    });
+
+    document.getElementById("restoreDemoBtn").addEventListener("click", async () => {
+      if (!isAdminAuthenticated()) return;
+      const samples = createSampleData();
+      if (usingSupabase && supabaseClient) {
+        const { error } = await supabaseClient.from("sessions").upsert(samples.map(mapSessionToDb));
+        if (error) {
+          showToast("Erreur Supabase : " + error.message);
+          return;
+        }
+        await syncFromSupabase(true);
+      } else {
+        sessions = samples;
+        saveSessionsLocal(sessions);
+        renderAdmin();
+      }
+      showToast("Exemples réinitialisés");
+    });
+
+    document.getElementById("recordsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".delete-btn");
+      if (btn && isAdminAuthenticated()) openDeleteModal(btn.dataset.deleteId);
+    });
+    document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!isAdminAuthenticated()) return;
+      if (pendingDeleteId) {
+        if (usingSupabase && supabaseClient) {
+          const { error } = await supabaseClient.from("sessions").delete().eq("id", pendingDeleteId);
+          if (error) {
+            showToast("Erreur Supabase : " + error.message);
+            closeDeleteModal();
+            return;
+          }
+        }
+        sessions = sessions.filter(s => s.id !== pendingDeleteId);
+        saveSessionsLocal(sessions);
+        renderAdmin();
+        showToast("Séance supprimée");
+      }
+      closeDeleteModal();
+    });
+    document.getElementById("confirmModal").addEventListener("click", (e) => {
+      if (e.target.id === "confirmModal") closeDeleteModal();
+    });
+
+    // Init
+    document.getElementById("currentDateLabel").textContent = new Date().toLocaleDateString("fr-FR", {
+      weekday: "short",
+      day: "numeric",
+      month: "long"
+    });
+    renderStudentRows();
+    switchView("user");
+    if (supabaseClient) {
+      syncFromSupabase(false).then(ok => {
+        if (ok) setupRealtime();
+      });
+    } else {
+      updateDbStatusUI("local");
+    }
+  </script>
 </body>
 </html>
