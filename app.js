@@ -882,7 +882,7 @@
       `).join("");
     }
 
-    // Manage Professors List in Admin Modal
+      // Manage Professors List in Admin Modal (avec Modifier + Supprimer)
     function renderProfsList() {
       const container = document.getElementById("profsListContainer");
       if (profs.length === 0) {
@@ -900,9 +900,14 @@
               </div>
               <p class="text-xs text-slate-400 mt-0.5">Identifiant : <span class="text-slate-200 font-mono">${escapeHtml(p.username)}</span> • ${count} fiche(s)</p>
             </div>
-            <button type="button" data-del-prof="${escapeHtml(p.id)}" class="del-prof-btn text-xs text-rose-400 hover:text-rose-300 font-medium px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
-              Supprimer
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-edit-prof="${escapeHtml(p.id)}" class="edit-prof-btn text-xs text-sky-400 hover:text-sky-300 font-medium px-2 py-1 rounded-lg hover:bg-sky-500/10 transition">
+                Modifier
+              </button>
+              <button type="button" data-del-prof="${escapeHtml(p.id)}" class="del-prof-btn text-xs text-rose-400 hover:text-rose-300 font-medium px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                Supprimer
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1871,211 +1876,107 @@
     } else {
       updateDbStatusUI("local");
     }
-// ===== 1. PDF Attendance Parser (Auto Present / Absent) =====
-let pdfParsedStudents = [];
+    // ===== Admin: Edit Professor Account =====
+function openEditProfModal(profId) {
+  if (!isAdminAuthenticated()) return;
+  const prof = profs.find(p => p.id === profId);
+  if (!prof) return;
 
-if (window.pdfjsLib) {
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  document.getElementById("editProfId").value = prof.id;
+  document.getElementById("editProfFullName").value = prof.fullName;
+  document.getElementById("editProfRegion").value = prof.region;
+  document.getElementById("editProfUsername").value = prof.username;
+  document.getElementById("editProfPassword").value = "";
+  document.getElementById("editProfError").classList.add("hidden");
+
+  const modal = document.getElementById("editProfModal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
 }
 
-function updatePdfCounts() {
-  const present = pdfParsedStudents.filter(s => s.present).length;
-  const absent = pdfParsedStudents.length - present;
-  const pEl = document.getElementById("pdfPresentCount");
-  const aEl = document.getElementById("pdfAbsentCount");
-  if (pEl) pEl.textContent = present;
-  if (aEl) aEl.textContent = absent;
+function closeEditProfModal() {
+  const modal = document.getElementById("editProfModal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
 }
 
-function renderPdfStudents() {
-  const container = document.getElementById("pdfStudentsList");
-  const box = document.getElementById("pdfAttendanceResult");
-  if (!container || !box) return;
+document.getElementById("closeEditProfModalBtn")?.addEventListener("click", closeEditProfModal);
+document.getElementById("cancelEditProfBtn")?.addEventListener("click", closeEditProfModal);
+document.getElementById("editProfModal")?.addEventListener("click", (e) => {
+  if (e.target.id === "editProfModal") closeEditProfModal();
+});
 
-  if (pdfParsedStudents.length === 0) {
-    box.classList.add("hidden");
+// Ouvrir le modal depuis le bouton "Modifier" dans la liste des profs
+document.getElementById("profsListContainer")?.addEventListener("click", (e) => {
+  const btn = e.target.closest(".edit-prof-btn");
+  if (!btn || !isAdminAuthenticated()) return;
+  openEditProfModal(btn.dataset.editProf);
+});
+
+// Sauvegarder les modifications du compte professeur
+document.getElementById("editProfForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!isAdminAuthenticated()) return;
+
+  const errBox = document.getElementById("editProfError");
+  const id = document.getElementById("editProfId").value;
+  const fullName = document.getElementById("editProfFullName").value.trim();
+  const region = document.getElementById("editProfRegion").value;
+  const username = document.getElementById("editProfUsername").value.trim().toLowerCase().replace(/\s+/g, "");
+  const newPassword = document.getElementById("editProfPassword").value;
+
+  const prof = profs.find(p => p.id === id);
+  if (!prof) return;
+
+  if (!fullName || !region || !username) {
+    errBox.textContent = "Veuillez remplir tous les champs obligatoires.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if (newPassword && newPassword.length < 4) {
+    errBox.textContent = "Le nouveau mot de passe doit contenir au moins 4 caractères.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  if (profs.some(p => p.id !== id && p.username.toLowerCase() === username) || username === adminCreds.username.toLowerCase()) {
+    errBox.textContent = "Cet identifiant est déjà utilisé par un autre compte.";
+    errBox.classList.remove("hidden");
     return;
   }
 
-  box.classList.remove("hidden");
-  container.innerHTML = pdfParsedStudents.map((st, idx) => `
-    <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border cursor-pointer transition ${
-      st.present
-        ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-200"
-        : "bg-rose-500/10 border-rose-500/30 text-rose-200"
-    }">
-      <div class="flex items-center gap-2 min-w-0">
-        <input type="checkbox" data-pdf-idx="${idx}" class="pdf-st-check rounded" ${st.present ? "checked" : ""} />
-        <span class="text-xs font-medium truncate">${escapeHtml(st.name)}</span>
-      </div>
-      <span class="text-[10px] font-semibold shrink-0">${st.present ? "Présent" : "Absent"}</span>
-    </label>
-  `).join("");
-  updatePdfCounts();
-}
+  const updatedProf = {
+    ...prof,
+    fullName,
+    region,
+    username,
+    passwordHash: newPassword ? await sha256Hex(newPassword) : prof.passwordHash
+  };
 
-const pdfInput = document.getElementById("pdfAttendanceInput");
-if (pdfInput) {
-  pdfInput.addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!window.pdfjsLib) {
-      showToast("La librairie PDF.js n'est pas chargée.");
+  if (usingSupabase && supabaseClient) {
+    const { error } = await supabaseClient
+      .from("profs")
+      .update({
+        full_name: updatedProf.fullName,
+        region: updatedProf.region,
+        username: updatedProf.username,
+        password_hash: updatedProf.passwordHash
+      })
+      .eq("id", id);
+
+    if (error) {
+      errBox.textContent = "Erreur Supabase : " + error.message;
+      errBox.classList.remove("hidden");
       return;
     }
-
-    try {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = "";
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        const pageText = content.items.map(it => it.str).join("\n");
-        fullText += pageText + "\n";
-      }
-
-      // Extraction automatique des noms (1 nom par ligne ou séparés par virgule/point-virgule)
-      const names = fullText
-        .split(/[\n,;]+/)
-        .map(line => line.replace(/^\d+[\.\)\-\s]*/, "").trim())
-        .filter(line => line.length >= 3 && !/^\d+$/.test(line));
-
-      const uniqueNames = Array.from(new Set(names));
-      pdfParsedStudents = uniqueNames.map(name => ({ name, present: true }));
-      renderPdfStudents();
-      showToast(`${pdfParsedStudents.length} étudiant(s) détecté(s) depuis le PDF`);
-    } catch (err) {
-      console.error(err);
-      showToast("Erreur lors de la lecture du PDF.");
-    }
-  });
-}
-
-document.addEventListener("change", (e) => {
-  if (e.target.classList.contains("pdf-st-check")) {
-    const idx = parseInt(e.target.dataset.pdfIdx, 10);
-    if (!Number.isNaN(idx) && pdfParsedStudents[idx]) {
-      pdfParsedStudents[idx].present = e.target.checked;
-      renderPdfStudents();
-    }
   }
+
+  profs = profs.map(p => (p.id === id ? updatedProf : p));
+  saveProfsLocal(profs);
+
+  errBox.classList.add("hidden");
+  closeEditProfModal();
+  renderProfsList();
+  renderAdmin();
+  showToast(`Compte "${fullName}" mis à jour !`);
 });
-
-const pdfCheckAllBtn = document.getElementById("pdfCheckAllBtn");
-if (pdfCheckAllBtn) {
-  pdfCheckAllBtn.addEventListener("click", () => {
-    pdfParsedStudents.forEach(s => { s.present = true; });
-    renderPdfStudents();
-  });
-}
-
-const pdfApplyBtn = document.getElementById("pdfApplyToFormBtn");
-if (pdfApplyBtn) {
-  pdfApplyBtn.addEventListener("click", () => {
-    const presents = pdfParsedStudents.filter(s => s.present).map(s => s.name);
-    const absents = pdfParsedStudents.filter(s => !s.present).map(s => s.name);
-    if (presents.length === 0) {
-      showToast("Aucun étudiant marqué Présent.");
-      return;
-    }
-    studentRows = presents.slice();
-    renderStudentRows();
-    const descEl = document.getElementById("description");
-    if (descEl && absents.length > 0 && !descEl.value.includes("Absents:")) {
-      descEl.value = (descEl.value.trim() ? descEl.value.trim() + "\n" : "") + `Absents: ${absents.join(", ")}`;
-    }
-    showToast(`${presents.length} présent(s) ajoutés (${absents.length} absent(s))`);
-  });
-}
-
-// ===== 2. Calendrier Jours Fériés Maroc 2027 =====
-const MAROC_JOURS_FERIES_2027 = {
-  "2027-01-01": "Nouvel An",
-  "2027-01-11": "Manifeste de l'Indépendance",
-  "2027-01-14": "Nouvel An Amazigh (Id Yennayer)",
-  "2027-05-01": "Fête du Travail",
-  "2027-07-30": "Fête du Trône",
-  "2027-08-14": "Allégeance Oued Eddahab",
-  "2027-08-20": "Révolution du Roi et du Peuple",
-  "2027-08-21": "Fête de la Jeunesse",
-  "2027-11-06": "Marche Verte",
-  "2027-11-18": "Fête de l'Indépendance"
-  // يمكنك إضافة الأعياد الدينية الهجرية 2027 هنا حسب الإعلان الرسمي (YYYY-MM-DD)
-};
-
-let calYear = 2027;
-let calMonth = 0; // 0 = Janvier
-
-function renderMarocCalendar() {
-  const grid = document.getElementById("calDaysGrid");
-  const label = document.getElementById("calMonthLabel");
-  const infoBox = document.getElementById("calHolidayInfo");
-  if (!grid || !label) return;
-
-  const dateObj = new Date(calYear, calMonth, 1);
-  label.textContent = dateObj.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-
-  const firstDay = (dateObj.getDay() + 6) % 7; // Lundi = 0
-  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-
-  let html = "";
-  for (let i = 0; i < firstDay; i++) {
-    html += `<div></div>`;
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const holidayName = MAROC_JOURS_FERIES_2027[iso];
-    html += `
-      <button type="button"
-        data-cal-date="${iso}"
-        title="${holidayName ? escapeHtml(holidayName) : iso}"
-        class="py-1.5 rounded-lg text-xs transition ${
-          holidayName
-            ? "bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold"
-            : "bg-slate-950/60 border border-slate-800/80 text-slate-300 hover:border-sky-500/50"
-        }">
-        ${d}
-      </button>
-    `;
-  }
-
-  grid.innerHTML = html;
-  if (infoBox) infoBox.classList.add("hidden");
-}
-
-const calPrev = document.getElementById("calPrevMonthBtn");
-const calNext = document.getElementById("calNextMonthBtn");
-if (calPrev && calNext) {
-  calPrev.addEventListener("click", () => {
-    calMonth -= 1;
-    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-    renderMarocCalendar();
-  });
-  calNext.addEventListener("click", () => {
-    calMonth += 1;
-    if (calMonth > 11) { calMonth = 0; calYear += 1; }
-    renderMarocCalendar();
-  });
-}
-
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-cal-date]");
-  if (!btn) return;
-  const iso = btn.dataset.calDate;
-  const infoBox = document.getElementById("calHolidayInfo");
-  if (!infoBox) return;
-  const holiday = MAROC_JOURS_FERIES_2027[iso];
-  if (holiday) {
-    infoBox.textContent = `📅 ${iso} — Jour férié : ${holiday}`;
-    infoBox.classList.remove("hidden");
-  } else {
-    infoBox.classList.add("hidden");
-  }
-});
-
-// Init Calendar
-renderMarocCalendar();
+ 
