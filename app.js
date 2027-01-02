@@ -1979,4 +1979,93 @@ document.getElementById("editProfForm")?.addEventListener("submit", async (e) =>
   renderAdmin();
   showToast(`Compte "${fullName}" mis à jour !`);
 });
- 
+ // ===== 2. Calendrier Jours Fériés Maroc 2027 (Complets) =====
+const MAROC_JOURS_FERIES_2027 = {
+  "2027-01-01": { name: "Nouvel An", type: "National" },
+  "2027-01-11": { name: "Manifeste de l'Indépendance", type: "National" },
+  "2027-01-14": { name: "Nouvel An amazigh (Yennayer)", type: "National" },
+  "2027-03-10": { name: "Aïd Al-Fitr – jour 1", type: "Religieux (estimé)" },
+  "2027-03-11": { name: "Aïd Al-Fitr – jour 2", type: "Religieux (estimé)" },
+  "2027-05-01": { name: "Fête du Travail", type: "National" },
+  "2027-05-17": { name: "Aïd Al-Adha – jour 1", type: "Religieux (estimé)" },
+  "2027-05-18": { name: "Aïd Al-Adha – jour 2", type: "Religieux (estimé)" },
+  "2027-06-06": { name: "Nouvel An Hégirien (1er Moharram 1449)", type: "Religieux (estimé)" },
+  "2027-07-30": { name: "Fête du Trône", type: "National" },
+  "2027-08-14": { name: "Allégeance d'Oued Eddahab", type: "National" },
+  "2027-08-15": { name: "Aïd Al-Mawlid – jour 1", type: "Religieux (estimé)" },
+  "2027-08-16": { name: "Aïd Al-Mawlid – jour 2", type: "Religieux (estimé)" },
+  "2027-08-20": { name: "Révolution du Roi et du Peuple", type: "National" },
+  "2027-08-21": { name: "Fête de la Jeunesse", type: "National" },
+  "2027-10-31": { name: "Fête de l'Unité (Aïd Al-Wahda)", type: "National" },
+  "2027-11-06": { name: "Marche Verte", type: "National" },
+  "2027-11-18": { name: "Fête de l'Indépendance", type: "National" }
+};
+
+let calYear = 2027;
+let calMonth = 0; // 0 = Janvier
+
+function renderMarocCalendar() {
+  const grid = document.getElementById("calDaysGrid");
+  const label = document.getElementById("calMonthLabel");
+  const infoBox = document.getElementById("calHolidayInfo");
+  if (!grid || !label) return;
+
+  const dateObj = new Date(calYear, calMonth, 1);
+  label.textContent = dateObj.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+  const firstDay = (dateObj.getDay() + 6) % 7; // Lundi = 0
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  let html = "";
+  for (let i = 0; i < firstDay; i++) {
+    html += `<div class="min-h-[54px] bg-slate-50/50 rounded-lg"></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const holiday = MAROC_JOURS_FERIES_2027[iso];
+
+    let cellClass = "bg-slate-50 border border-slate-200 text-slate-800 hover:border-blue-400";
+    let labelHtml = "";
+
+    if (holiday) {
+      if (holiday.type === "National") {
+        cellClass = "bg-blue-600 border border-blue-700 text-white shadow-sm";
+      } else {
+        cellClass = "bg-amber-500 border border-amber-600 text-white shadow-sm";
+      }
+      labelHtml = `<span class="text-[8px] leading-tight font-medium line-clamp-2 mt-0.5 text-left">${escapeHtml(holiday.name)}</span>`;
+    }
+
+    html += `
+      <button type="button"
+        data-cal-date="${iso}"
+        title="${holiday ? escapeHtml(holiday.name + ' (' + holiday.type + ')') : iso}"
+        class="min-h-[54px] p-1.5 rounded-lg flex flex-col items-start justify-start transition ${cellClass}">
+        <span class="text-xs font-bold leading-none">${d}</span>
+        ${labelHtml}
+      </button>
+    `;
+  }
+
+  grid.innerHTML = html;
+  if (infoBox) infoBox.classList.add("hidden");
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-cal-date]");
+  if (!btn) return;
+  const iso = btn.dataset.calDate;
+  const infoBox = document.getElementById("calHolidayInfo");
+  if (!infoBox) return;
+  const holiday = MAROC_JOURS_FERIES_2027[iso];
+  if (holiday) {
+    infoBox.textContent = `📅 ${iso} — ${holiday.name} (${holiday.type})`;
+    infoBox.classList.remove("hidden");
+  } else {
+    infoBox.classList.add("hidden");
+  }
+});
+
+// Init Calendar
+renderMarocCalendar();
